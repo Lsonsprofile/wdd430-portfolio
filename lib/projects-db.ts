@@ -61,3 +61,11 @@ export async function fetchProjectsPages(query: string) {
   const count = rows[0]?.count ?? 0;
   return Math.ceil(count / ITEMS_PER_PAGE);
 }
+
+
+export async function getUserByEmail(email: string) {
+  const rows = await sql`
+    SELECT id, name, email, password_hash FROM users WHERE email = ${email}
+  `;
+  return rows[0] ?? null;
+}

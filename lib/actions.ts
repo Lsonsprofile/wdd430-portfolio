@@ -4,6 +4,9 @@ import { z } from 'zod';
 import { neon } from '@neondatabase/serverless';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { signIn } from '@/auth';
+import { auth } from '@/auth';
+import { AuthError } from 'next-auth';
 
 const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 const sql = neon(connectionString!);
@@ -14,7 +17,18 @@ const ProjectFormSchema = z.object({
   technologies: z.string().min(2),
 });
 
+// Helper function to verify authentication
+async function requireOwnerSession() {
+  const session = await auth();
+  if (!session?.user) {
+    throw new Error('Not authenticated');
+  }
+  return session;
+}
+
 export async function createProject(formData: FormData) {
+  await requireOwnerSession(); // Protect this action
+
   const raw = {
     title: formData.get('title'),
     description: formData.get('description'),
@@ -45,6 +59,8 @@ export async function createProject(formData: FormData) {
 }
 
 export async function deleteProject(id: string) {
+  await requireOwnerSession(); // Protect this action
+
   try {
     await sql`DELETE FROM projects WHERE id = ${id}`;
   } catch (error) {
@@ -56,6 +72,8 @@ export async function deleteProject(id: string) {
 }
 
 export async function updateProject(id: string, formData: FormData) {
+  await requireOwnerSession(); // Protect this action
+
   const raw = {
     title: formData.get('title'),
     description: formData.get('description'),
@@ -83,4 +101,27 @@ export async function updateProject(id: string, formData: FormData) {
 
   revalidatePath('/projects');
   redirect('/projects');
+}
+
+export async function authenticate(
+  prevState: string | undefined,
+  formData: FormData,
+) {
+  try {
+    await signIn('credentials', {
+      email: formData.get('email'),
+      password: formData.get('password'),
+      redirectTo: '/',
+    });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      switch (error.type) {
+        case 'CredentialsSignin':
+          return 'Invalid email or password.';
+        default:
+          return 'Something went wrong.';
+      }
+    }
+    throw error; 
+  }
 }

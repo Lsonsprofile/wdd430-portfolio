@@ -15,8 +15,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Emmanuel Ndogo | Portfolio",
-  description: "A full-stack developer portfolio built with Next.js",
+  title: {
+    default: "Emmanuel Ndogo | Portfolio",
+    template: "%s | Emmanuel Ndogo",
+  },
+  description: "A full-stack developer portfolio built with Next.js and PostgreSQL.",
+  metadataBase: new URL("https://wdd430-portfolio-7xkl.vercel.app"),
 };
 
 export default function RootLayout({
@@ -24,7 +28,6 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Just hardcode the year to make the build pass
   const currentYear = 2026; 
 
   return (

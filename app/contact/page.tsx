@@ -1,3 +1,10 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "Get in touch with Emmanuel Ndogo for collaboration or job opportunities.",
+};
+
 export default function Contact() {
   return (
     <div className="p-8 max-w-4xl mx-auto">

@@ -1,8 +1,14 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import ProjectSearch from '@/components/ProjectSearch';
 import Pagination from '@/components/Pagination';
-import ProjectCard from '@/components/ProjectCard'; // Import the card!
+import ProjectCard from '@/components/ProjectCard';
 import { fetchFilteredProjects, fetchProjectsPages } from '@/lib/projects-db';
+
+export const metadata: Metadata = {
+  title: "Projects",
+  description: "View my full-stack projects built with Next.js, React, and PostgreSQL.",
+};
 
 async function ProjectListWithPagination({ query, currentPage }: { query: string; currentPage: number }) {
   const projects = await fetchFilteredProjects(query, currentPage);
@@ -46,7 +52,6 @@ export default function ProjectsOverview(props: {
     <div>
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold">Projects Overview</h1>
-        {/* Link to the create page */}
         <a href="/projects/create" className="bg-blue-600 text-white px-4 py-2 rounded-md font-semibold hover:bg-blue-700 transition">
           + Add Project
         </a>

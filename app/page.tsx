@@ -1,6 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Code, Database, Layout } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: "Home",
+  description: "Welcome to the portfolio of Emmanuel Ndogo, a full-stack developer specializing in Next.js, React, and PostgreSQL.",
+};
 
 export default function Home() {
   return (
